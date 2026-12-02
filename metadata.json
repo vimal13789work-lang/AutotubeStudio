@@ -1,0 +1,6 @@
+{
+  "name": "AutoTube Studio",
+  "description": "Automated bulk YouTube uploader with AI-generated titles, metadata, playlists, and smart publish scheduling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

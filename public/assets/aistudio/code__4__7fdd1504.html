@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Progress &amp; Status Tracker — AutoTube Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1E293B',
+        'on-accent': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#903F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B45309',
+        'light-on-primary-container': '#FFF1EB',
+        'light-secondary': '#545F73',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E0F8',
+        'light-on-secondary-container': '#586377',
+        'light-tertiary': '#005998',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0072C0',
+        'light-on-tertiary-container': '#EEF3FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F4',
+        'light-on-background': '#1B1C19',
+        'light-surface': '#FBF9F4',
+        'light-surface-dim': '#DBDAD5',
+        'light-surface-bright': '#FBF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EE',
+        'light-surface-container': '#EFEEE9',
+        'light-surface-container-high': '#EAE8E3',
+        'light-surface-container-highest': '#E4E2DE',
+        'light-on-surface': '#1B1C19',
+        'light-surface-variant': '#FADDCE',
+        'light-on-surface-variant': '#564338',
+        'light-outline': '#897267',
+        'light-outline-variant': '#DDC1B3',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F1EC',
+        'light-inverse-primary': '#FFB68E',
+        'dark-primary': '#FFB68E',
+        'dark-on-primary': '#532200',
+        'dark-primary-container': '#B45309',
+        'dark-on-primary-container': '#FFF1EB',
+        'dark-secondary': '#BCC7DE',
+        'dark-on-secondary': '#263143',
+        'dark-secondary-container': '#3E495D',
+        'dark-on-secondary-container': '#AEB9D0',
+        'dark-tertiary': '#9FCAFF',
+        'dark-on-tertiary': '#003259',
+        'dark-tertiary-container': '#0072C0',
+        'dark-on-tertiary-container': '#EEF3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131411',
+        'dark-on-background': '#E4E2DE',
+        'dark-surface': '#131411',
+        'dark-surface-dim': '#131411',
+        'dark-surface-bright': '#393936',
+        'dark-surface-container-lowest': '#0E0E0C',
+        'dark-surface-container-low': '#1B1C19',
+        'dark-surface-container': '#1F201D',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#343532',
+        'dark-on-surface': '#E4E2DE',
+        'dark-surface-variant': '#564338',
+        'dark-on-surface-variant': '#DDC1B3',
+        'dark-outline': '#A48C7F',
+        'dark-outline-variant': '#564338',
+        'dark-inverse-surface': '#E4E2DE',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#9B4500',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="w-full border-b border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-lg py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-lg">
+          <a href="#top" class="inline-flex items-center gap-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded">
+            <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_display</span>
+            </span>
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">AutoTube</span>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-md" aria-label="Workspace">
+            <a href="#tracker" class="px-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Upload Tracker</a>
+            <a href="../metadata-review/AIMetadataReview.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">AI Metadata Review</a>
+            <a href="../default-rules/DefaultRules.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Default Rules</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <!-- Connected Google / YouTube Channel Pill -->
+          <div class="hidden sm:inline-flex items-center gap-sm px-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Creator Studio</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">alex@studio.co</span>
+          </div>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="window.location.href=&#39;../folder-dropzone/FolderDropzone.html&#39;" class="inline-flex items-center justify-center gap-sm px-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">drive_folder_upload</span>
+            <span data-design-text-token="label-lg">Drop folder</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="top" class="flex-1 w-full max-w-[1200px] mx-auto px-lg py-xl flex flex-col gap-xl">
+
+      <!-- Page Heading + Overall Batch Progress Card -->
+      <section aria-labelledby="tracker-heading" class="flex flex-col gap-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <div class="inline-flex items-center gap-xs text-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span class="font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">Autopilot Active</span>
+            </div>
+            <h1 id="tracker-heading" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+              Upload progress &amp; status tracker
+            </h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+              AI is analyzing video content, writing titles and metadata, assigning playlists, and spacing publish slots at 2-hour intervals.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-sm self-start md:self-auto">
+            <!-- COMPONENT: button-secondary -->
+            <button id="pause-toggle-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="togglePause()" class="inline-flex items-center justify-center gap-sm px-lg py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+              <span id="pause-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">pause</span>
+              <span id="pause-label" data-design-text-token="label-lg">Pause queue</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Batch Telemetry Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg shadow-sm flex flex-col gap-lg">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-lg items-center">
+            <div class="md:col-span-2 flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">folder_open</span>
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">/Client-Exports-Dec</span>
+              </div>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+                6 videos • 4.20 GB total • 2h AI cadence
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Batch completion</span>
+              <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">44%</span>
+            </div>
+
+            <div class="flex flex-col gap-xs md:items-end">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Estimated time left</span>
+              <span id="eta-text" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">~4m 12s • 14.2 MB/s</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="flex flex-col gap-sm">
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="44" aria-valuemin="0" aria-valuemax="100" aria-label="Overall batch upload progress">
+              <div class="h-full rounded-full bg-light-primary" style="width: 44%;"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-wrap items-center gap-md">
+                <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  2 Scheduled on YouTube
+                </span>
+                <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                  1 Uploading now
+                </span>
+                <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                  3 Queued
+                </span>
+              </div>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                Defaults: None (Full AI metadata)
+              </span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Queue Filter Bar + Video Status List -->
+      <section id="tracker" aria-label="Video upload queue" class="flex flex-col gap-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Filter uploads by status">
+            <!-- COMPONENT: chip-filter-active -->
+            <button id="filter-all" data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="filterQueue(&#39;all&#39;)" class="inline-flex items-center gap-xs px-md py-sm rounded-full bg-accent text-on-accent font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">All (6)</span>
+            </button>
+
+            <!-- COMPONENT: chip-filter -->
+            <button id="filter-uploading" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="filterQueue(&#39;uploading&#39;)" class="inline-flex items-center gap-xs px-md py-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-sm">Uploading (1)</span>
+            </button>
+
+            <button id="filter-queued" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="filterQueue(&#39;queued&#39;)" class="inline-flex items-center gap-xs px-md py-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-sm">Queued (3)</span>
+            </button>
+
+            <button id="filter-scheduled" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="filterQueue(&#39;scheduled&#39;)" class="inline-flex items-center gap-xs px-md py-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-sm">Scheduled (2)</span>
+            </button>
+          </div>
+
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+            Auto-syncing to YouTube Studio
+          </span>
+        </div>
+
+        <!-- Tracker Rows -->
+        <div id="queue-list" class="grid grid-cols-1 gap-md">
+
+          <!-- Item 1: Actively Uploading -->
+          <article data-status="uploading" class="bg-light-surface-container-lowest border border-light-primary rounded-md p-lg shadow-sm flex flex-col gap-md">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-md items-start lg:items-center">
+              <div class="lg:col-span-5 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">product_launch_keynote.mp4</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">• 1.64 GB</span>
+                </div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Winter Release Keynote: Faster AI Workflows</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  AI generated title, 3-paragraph description, and 14 tags
+                </p>
+              </div>
+
+              <div class="lg:col-span-4 flex flex-wrap items-center gap-xs">
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+                  <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">playlist_add_check</span>
+                  <span data-design-text-token="label-sm">Product Launches</span>
+                </span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                  <span data-design-text-token="mono-sm">Today, 4:00 PM</span>
+                </span>
+              </div>
+
+              <div class="lg:col-span-3 flex lg:justify-end">
+                <span id="active-upload-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">cloud_upload</span>
+                  <span data-design-text-token="label-sm">Uploading 68%</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Per-file progress bar -->
+            <div class="flex items-center gap-md">
+              <div class="flex-1 h-2 rounded-full bg-light-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="product_launch_keynote.mp4 upload progress">
+                <div class="h-full rounded-full bg-light-primary" style="width: 68%;"></div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">1.12 / 1.64 GB</span>
+            </div>
+          </article>
+
+          <!-- Item 2: Queued (AI Metadata Ready) -->
+          <article data-status="queued" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-lg grid grid-cols-1 lg:grid-cols-12 gap-md items-center">
+            <div class="lg:col-span-5 flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">q4_benchmarks_cut2.mp4</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">• 920 MB</span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Q4 Creative Benchmarks: What Actually Converted</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                AI metadata &amp; chapters ready • Waiting for upload slot
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-wrap items-center gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+                <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">playlist_add_check</span>
+                <span data-design-text-token="label-sm">Agency Playbooks</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                <span data-design-text-token="mono-sm">Today, 6:00 PM (+2h)</span>
+              </span>
+            </div>
+
+            <div class="lg:col-span-3 flex lg:justify-end">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">hourglass_top</span>
+                <span data-design-text-token="label-sm">Queued #2</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 3: Queued -->
+          <article data-status="queued" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-lg grid grid-cols-1 lg:grid-cols-12 gap-md items-center">
+            <div class="lg:col-span-5 flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">client_onboarding_v2.mov</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">• 890 MB</span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Client Onboarding Checklist in 8 Minutes</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                AI title, description, and 10 tags ready
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-wrap items-center gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+                <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">playlist_add_check</span>
+                <span data-design-text-token="label-sm">Client SOPs</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                <span data-design-text-token="mono-sm">Today, 8:00 PM (+2h)</span>
+              </span>
+            </div>
+
+            <div class="lg:col-span-3 flex lg:justify-end">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">hourglass_top</span>
+                <span data-design-text-token="label-sm">Queued #3</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 4: Queued (AI Analyzing) -->
+          <article data-status="queued" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-lg grid grid-cols-1 lg:grid-cols-12 gap-md items-center">
+            <div class="lg:col-span-5 flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">weekly_recap_ep43.mp4</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">• 640 MB</span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Analyzing audio transcript for title &amp; tags...</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Extracting key topics and matching channel playlist
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-wrap items-center gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+                <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-sm">Detecting playlist</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                <span data-design-text-token="mono-sm">Tomorrow, 9:00 AM</span>
+              </span>
+            </div>
+
+            <div class="lg:col-span-3 flex lg:justify-end">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">psychology</span>
+                <span data-design-text-token="label-sm">AI Analyzing</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 5: Scheduled on YouTube -->
+          <article data-status="scheduled" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-lg grid grid-cols-1 lg:grid-cols-12 gap-md items-center">
+            <div class="lg:col-span-5 flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">shorts_hook_08.mp4</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">• 64 MB</span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">3 Hooks That Doubled Retention This Week #Shorts</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Uploaded &amp; HD processing complete • Scheduled on YouTube
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-wrap items-center gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+                <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">playlist_add_check</span>
+                <span data-design-text-token="label-sm">Weekly Shorts</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                <span data-design-text-token="mono-sm">Tomorrow, 11:00 AM</span>
+              </span>
+            </div>
+
+            <div class="lg:col-span-3 flex lg:justify-end">
+              <!-- COMPONENT: chip-success -->
+              <span data-component-id="chip-success" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-sm">Scheduled</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 6: Scheduled on YouTube -->
+          <article data-status="scheduled" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-lg grid grid-cols-1 lg:grid-cols-12 gap-md items-center">
+            <div class="lg:col-span-5 flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">teaser_clip_dec.mp4</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">• 48 MB</span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">December Studio Teaser: Behind the Scenes #Shorts</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Uploaded &amp; HD processing complete • Scheduled on YouTube
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-wrap items-center gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+                <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">playlist_add_check</span>
+                <span data-design-text-token="label-sm">Weekly Shorts</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                <span data-design-text-token="mono-sm">Tomorrow, 1:00 PM</span>
+              </span>
+            </div>
+
+            <div class="lg:col-span-3 flex lg:justify-end">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-sm">Scheduled</span>
+              </span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-light-outline-variant bg-light-surface-container-low">
+      <div class="max-w-[1200px] mx-auto px-lg py-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-md">
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Connected to YouTube Data API v3 • Automatic upload &amp; playlist sync
+        </span>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">AutoTube Studio</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    var isPaused = false;
+
+    function togglePause() {
+      isPaused = !isPaused;
+      var icon = document.getElementById('pause-icon');
+      var label = document.getElementById('pause-label');
+      var badge = document.getElementById('active-upload-badge');
+      var eta = document.getElementById('eta-text');
+
+      if (isPaused) {
+        icon.textContent = 'play_arrow';
+        label.textContent = 'Resume queue';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">pause_circle</span><span data-design-text-token="label-sm">Paused at 68%</span>';
+        eta.textContent = 'Paused • 0.0 MB/s';
+      } else {
+        icon.textContent = 'pause';
+        label.textContent = 'Pause queue';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">cloud_upload</span><span data-design-text-token="label-sm">Uploading 68%</span>';
+        eta.textContent = '~4m 12s • 14.2 MB/s';
+      }
+    }
+
+    function filterQueue(status) {
+      var items = document.querySelectorAll('#queue-list > article');
+      items.forEach(function(item) {
+        if (status === 'all' || item.getAttribute('data-status') === status) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+
+      var buttons = ['all', 'uploading', 'queued', 'scheduled'];
+      buttons.forEach(function(key) {
+        var btn = document.getElementById('filter-' + key);
+        if (key === status) {
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'inline-flex items-center gap-xs px-md py-sm rounded-full bg-accent text-on-accent font-label text-label-sm transition-colors duration-state-change ease-state-change';
+        } else {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.className = 'inline-flex items-center gap-xs px-md py-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container';
+        }
+      });
+    }
+  </script>
+
+
+</body></html>
