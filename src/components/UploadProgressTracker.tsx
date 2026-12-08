@@ -21,10 +21,40 @@ interface UploadProgressTrackerProps {
   onResumeStoppedAll: () => void;
   onStartUploadingReady: () => void;
   onRetryItem: (id: string) => void;
+  onApplyTemplateToItem?: (id: string) => void;
+  onApplyTemplateToAllErrors?: () => void;
   onInspectItem: (id: string) => void;
   onOpenTokensPanel: () => void;
   onGoToDropzone: () => void;
   onGoToReview: () => void;
+}
+
+function cleanDisplayError(msg?: string): string {
+  if (!msg) return 'Upload failed';
+  const lower = msg.toLowerCase();
+  if (
+    lower.includes('api key') ||
+    lower.includes('unauthenticated') ||
+    lower.includes('access_token_type_unsupported') ||
+    msg.includes('401')
+  ) {
+    return 'Gemini API key is not configured or invalid. Go to Settings > Secrets in AI Studio (or apply Series Template below).';
+  }
+  if (msg.includes('PERMISSION_DENIED') || msg.includes('403')) {
+    return 'Gemini API permission denied. Please verify your API key in Settings > Secrets.';
+  }
+  try {
+    const match = msg.match(/\{[\s\S]*\}/);
+    if (match) {
+      const parsed = JSON.parse(match[0]);
+      if (parsed?.error?.message) {
+        return String(parsed.error.message);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return msg;
 }
 
 type FilterKey = 'all' | 'uploading' | 'queued' | 'scheduled' | 'stopped' | 'failed';
@@ -42,12 +72,15 @@ export function UploadProgressTracker({
   onResumeStoppedAll,
   onStartUploadingReady,
   onRetryItem,
+  onApplyTemplateToItem,
+  onApplyTemplateToAllErrors,
   onInspectItem,
   onOpenTokensPanel,
   onGoToDropzone,
   onGoToReview,
 }: UploadProgressTrackerProps) {
   const [filter, setFilter] = useState<FilterKey>('all');
+
 
   if (items.length === 0) {
     return (
@@ -141,6 +174,9 @@ export function UploadProgressTracker({
     }
     if (readyItems.length > 0 && !isPipelineRunning) {
       return 'Ready for upload approval';
+    }
+    if (failedItems.length > 0 && uploadingItems.length === 0 && !isPipelineRunning) {
+      return `${failedItems.length} failed — retry or use template`;
     }
     return 'Waiting';
   })();
@@ -411,6 +447,40 @@ export function UploadProgressTracker({
           </span>
         </div>
 
+        {/* Error Resolution Banner */}
+        {failedItems.length > 0 && (
+          <div
+            role="alert"
+            className="bg-light-error-container text-light-on-error-container border border-light-error/30 rounded-md p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">
+                error
+              </span>
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <span className="font-label text-label-lg">
+                  {failedItems.length} {failedItems.length === 1 ? 'video needs' : 'videos need'} attention
+                </span>
+                <span className="font-body text-body-sm">
+                  {cleanDisplayError(failedItems[0]?.errorMessage)}
+                </span>
+              </div>
+            </div>
+            {onApplyTemplateToAllErrors && (
+              <button
+                type="button"
+                onClick={onApplyTemplateToAllErrors}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors shrink-0 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  auto_fix_high
+                </span>
+                <span>Use Series Template (0 AI)</span>
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Tracker Rows */}
         <div className="grid grid-cols-1 gap-4">
           {filteredItems.map((item, idx) => {
@@ -461,7 +531,7 @@ export function UploadProgressTracker({
                     </h2>
                     <p className="font-body text-body-sm text-light-on-surface-variant">
                       {isError
-                        ? item.errorMessage || 'Upload failed'
+                        ? cleanDisplayError(item.errorMessage)
                         : isStopped
                         ? item.errorMessage || 'Upload stopped by user'
                         : isTrimming
@@ -475,16 +545,18 @@ export function UploadProgressTracker({
                   </div>
 
                   <div className="lg:col-span-4 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">
-                      <span className="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">
-                        {isAnalyzing ? 'auto_awesome' : 'playlist_add_check'}
+                    {(!isError || item.playlistName) && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+                        <span className="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">
+                          {isAnalyzing ? 'auto_awesome' : 'playlist_add_check'}
+                        </span>
+                        <span>
+                          {isAnalyzing
+                            ? 'Detecting playlist'
+                            : item.playlistName || 'No playlist'}
+                        </span>
                       </span>
-                      <span>
-                        {isAnalyzing
-                          ? 'Detecting playlist'
-                          : item.playlistName || 'No playlist'}
-                      </span>
-                    </span>
+                    )}
 
                     {item.displaySlot && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
@@ -591,16 +663,30 @@ export function UploadProgressTracker({
                     )}
 
                     {isError && (
-                      <button
-                        type="button"
-                        onClick={() => onRetryItem(item.id)}
-                        className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-light-error text-light-on-error font-label text-label-sm hover:opacity-90 cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                          refresh
-                        </span>
-                        <span>Retry</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onRetryItem(item.id)}
+                          className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-light-error text-light-on-error font-label text-label-sm hover:opacity-90 cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                            refresh
+                          </span>
+                          <span>Retry</span>
+                        </button>
+                        {onApplyTemplateToItem && !item.description && item.tags.length === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => onApplyTemplateToItem(item.id)}
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                              auto_fix_high
+                            </span>
+                            <span>Use template</span>
+                          </button>
+                        )}
+                      </>
                     )}
 
                     {item.youtubeUrl && (

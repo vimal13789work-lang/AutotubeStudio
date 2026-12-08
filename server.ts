@@ -15,10 +15,67 @@ const __dirname = path.dirname(__filename);
 const PORT = 3000;
 const MODEL = 'gemini-4-hydrogen';
 
+function formatAiErrorMessage(err: unknown): { message: string; statusCode: number; isAuthError: boolean } {
+  if (err instanceof Error) {
+    const raw = err.message;
+    if (raw.includes('Gemini API key is not configured')) {
+      return {
+        message: raw,
+        statusCode: 401,
+        isAuthError: true,
+      };
+    }
+    if (
+      raw.includes('API key not valid') ||
+      raw.includes('401') ||
+      raw.includes('UNAUTHENTICATED') ||
+      raw.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED')
+    ) {
+      return {
+        message:
+          'Gemini API key is invalid or not configured. Please select your API key in AI Studio under Settings > Secrets (or set GEMINI_API_KEY in your deployment environment).',
+        statusCode: 401,
+        isAuthError: true,
+      };
+    }
+    if (raw.includes('PERMISSION_DENIED') || raw.includes('403')) {
+      return {
+        message:
+          'Gemini API access denied. Please verify your API key in AI Studio under Settings > Secrets.',
+        statusCode: 403,
+        isAuthError: true,
+      };
+    }
+    if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
+      return {
+        message:
+          'Gemini API rate limit reached. Please wait a moment or check your quota in Settings > Secrets.',
+        statusCode: 429,
+        isAuthError: false,
+      };
+    }
+    try {
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (match) {
+        const parsed = JSON.parse(match[0]);
+        if (parsed?.error?.message) {
+          return { message: String(parsed.error.message), statusCode: 500, isAuthError: false };
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return { message: raw, statusCode: 500, isAuthError: false };
+  }
+  return { message: 'Failed to process AI request.', statusCode: 500, isAuthError: false };
+}
+
 function getAiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured in the server environment.');
+  if (!apiKey || apiKey.startsWith('__AISTUDIO_SECRET_')) {
+    throw new Error(
+      'Gemini API key is not configured. Please select your API key in AI Studio under Settings > Secrets (or set GEMINI_API_KEY in your deployment environment).'
+    );
   }
   return new GoogleGenAI({
     apiKey,
@@ -29,6 +86,7 @@ function getAiClient(): GoogleGenAI {
     },
   });
 }
+
 
 interface UsagePayload {
   inputTokens: number;
@@ -224,7 +282,9 @@ async function startServer() {
   app.use(express.json({ limit: '30mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true });
+    const apiKey = process.env.GEMINI_API_KEY;
+    const aiConfigured = Boolean(apiKey && !apiKey.startsWith('__AISTUDIO_SECRET_'));
+    res.json({ ok: true, aiConfigured });
   });
 
   // Bundled multi-video analysis: shares prompt instructions, rules, and channel playlists once per batch
@@ -343,8 +403,8 @@ async function startServer() {
       });
     } catch (err: unknown) {
       console.error('Error in /api/ai/analyze-batch:', err);
-      const message = err instanceof Error ? err.message : 'Failed to analyze video batch with Gemini AI.';
-      return res.status(500).json({ error: message });
+      const { message, statusCode } = formatAiErrorMessage(err);
+      return res.status(statusCode).json({ error: message });
     }
   });
 
@@ -426,8 +486,8 @@ async function startServer() {
       });
     } catch (err: unknown) {
       console.error('Error in /api/ai/analyze-video:', err);
-      const message = err instanceof Error ? err.message : 'Failed to analyze video with Gemini AI.';
-      return res.status(500).json({ error: message });
+      const { message, statusCode } = formatAiErrorMessage(err);
+      return res.status(statusCode).json({ error: message });
     }
   });
 
@@ -537,8 +597,8 @@ async function startServer() {
       });
     } catch (err: unknown) {
       console.error('Error in /api/ai/regenerate-field:', err);
-      const message = err instanceof Error ? err.message : 'Failed to regenerate field with Gemini AI.';
-      return res.status(500).json({ error: message });
+      const { message, statusCode } = formatAiErrorMessage(err);
+      return res.status(statusCode).json({ error: message });
     }
   });
 
@@ -691,8 +751,8 @@ async function startServer() {
       });
     } catch (err: unknown) {
       console.error('Error in /api/ai/plan-schedule:', err);
-      const message = err instanceof Error ? err.message : 'Failed to plan upload schedule with Gemini AI.';
-      return res.status(500).json({ error: message });
+      const { message, statusCode } = formatAiErrorMessage(err);
+      return res.status(statusCode).json({ error: message });
     }
   });
 
@@ -791,8 +851,8 @@ async function startServer() {
       });
     } catch (err: unknown) {
       console.error('Error in /api/ai/detect-trim:', err);
-      const message = err instanceof Error ? err.message : 'Failed to detect intro/outro trim points.';
-      return res.status(500).json({ error: message });
+      const { message, statusCode } = formatAiErrorMessage(err);
+      return res.status(statusCode).json({ error: message });
     }
   });
 

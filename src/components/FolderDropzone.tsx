@@ -19,6 +19,7 @@ export interface StagedVideoFile {
 interface FolderDropzoneProps {
   channel: YouTubeChannel | null;
   rules: DefaultRulesConfig;
+  aiConfigured?: boolean;
   stagedFolderName: string;
   stagedFiles: StagedVideoFile[];
   onSetStagedBatch: (folderName: string, files: StagedVideoFile[]) => void;
@@ -46,6 +47,7 @@ const MODE_OPTIONS: Array<{
 export function FolderDropzone({
   channel,
   rules,
+  aiConfigured = true,
   stagedFolderName,
   stagedFiles,
   onSetStagedBatch,
@@ -266,7 +268,9 @@ export function FolderDropzone({
           </div>
 
           <span className="font-mono text-mono-sm text-light-on-surface-variant">
-            {rules.enableLocalCache ? 'Local cache on' : 'Cache off'} • Batched prompts
+            {!aiConfigured
+              ? 'No AI key needed • Zero-AI Template mode active'
+              : `${rules.enableLocalCache ? 'Local cache on' : 'Cache off'} • Batched prompts`}
           </span>
         </div>
 

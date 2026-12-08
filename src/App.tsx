@@ -91,6 +91,7 @@ export default function App() {
 
   const [activeView, setActiveView] = useState<ActiveView>('landing');
   const [rules, setRules] = useState<DefaultRulesConfig>(() => loadSavedRules());
+  const [isAiConfigured, setIsAiConfigured] = useState(true);
 
   // Staged local folder before batch launch
   const [stagedFolderName, setStagedFolderName] = useState('');
@@ -210,6 +211,42 @@ export default function App() {
     );
     return unsubscribe;
   }, [loadChannelAndPlaylists]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/health')
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          return { aiConfigured: false };
+        }
+        return (await res.json()) as { aiConfigured?: boolean };
+      })
+      .then((data) => {
+        if (cancelled) return;
+        const configured = Boolean(data?.aiConfigured);
+        setIsAiConfigured(configured);
+        if (!configured) {
+          setRules((prev) => ({
+            ...prev,
+            templateOnlyMode: true,
+            cadenceMode: 'fixed',
+          }));
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setIsAiConfigured(false);
+        setRules((prev) => ({
+          ...prev,
+          templateOnlyMode: true,
+          cadenceMode: 'fixed',
+        }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
@@ -528,7 +565,7 @@ export default function App() {
         batchId,
         folderName,
         cadenceSummary:
-          rules.cadenceMode === 'fixed'
+          rules.cadenceMode === 'fixed' || rules.templateOnlyMode
             ? `${rules.fixedIntervalHours}h fixed (0 AI)`
             : 'AI smart cadence',
         scheduleRationale: rules.templateOnlyMode
@@ -825,10 +862,10 @@ export default function App() {
         tokensSavedNote: noteParts.join(' • '),
       }));
 
-      // Step 3: Schedule planning — ZERO AI calls when cadenceMode === 'fixed'
+      // Step 3: Schedule planning — ZERO AI calls when cadenceMode === 'fixed' or templateOnlyMode is active
       const analyzedVideos = queueRef.current.filter((v) => v.status === 'ready');
       if (analyzedVideos.length > 0 && !stoppedRef.current) {
-        if (rules.cadenceMode === 'fixed') {
+        if (rules.cadenceMode === 'fixed' || rules.templateOnlyMode || !isAiConfigured) {
           const schedule = buildFixedIntervalSchedule({
             videoIds: analyzedVideos.map((v) => v.id),
             fixedIntervalHours: rules.fixedIntervalHours,
@@ -964,7 +1001,7 @@ export default function App() {
         setActiveView('review');
       }
     },
-    [recordTokenEvent, rules, runUploadLoop, updateItem]
+    [isAiConfigured, recordTokenEvent, rules, runUploadLoop, updateItem]
   );
 
   const handleRequestLaunchBatch = (autoUpload: boolean) => {
@@ -1253,6 +1290,64 @@ export default function App() {
 
     void uploadSingleItemToYouTube(id);
   };
+
+  const handleApplyTemplateToItems = useCallback(
+    (targetIds: string[]) => {
+      if (targetIds.length === 0) return;
+      const targetSet = new Set(targetIds);
+      const targets = queueRef.current.filter((i) => targetSet.has(i.id));
+      if (targets.length === 0) return;
+
+      const schedule = buildFixedIntervalSchedule({
+        videoIds: targets.map((t) => t.id),
+        fixedIntervalHours: rules.fixedIntervalHours,
+      });
+      const slotById = new Map(schedule.slots.map((s) => [s.id, s]));
+
+      targets.forEach((item, idx) => {
+        const tpl = buildTemplateMetadata({
+          filename: item.filename,
+          folderName: batch.folderName || '/Local-Batch',
+          index: idx,
+          isShort: item.isShort,
+          rules,
+          existingPlaylists: playlistsRef.current,
+        });
+        const matchedPlaylist = playlistsRef.current.find(
+          (p) => p.title.toLowerCase() === tpl.playlistName.toLowerCase()
+        );
+        const slot = slotById.get(item.id);
+
+        updateItem(item.id, {
+          title: tpl.title,
+          description: tpl.description,
+          tags: tpl.tags,
+          playlistName: tpl.playlistName,
+          playlistId: matchedPlaylist?.id,
+          isNewPlaylist: matchedPlaylist ? false : tpl.isNewPlaylist,
+          categoryId: tpl.categoryId,
+          madeForKids: tpl.madeForKids,
+          contentTopic: tpl.contentTopic,
+          analysisBadge: tpl.analysisBadge,
+          summaryLine: tpl.summaryLine,
+          metadataSource: 'template',
+          publishAtIso: item.publishAtIso || slot?.publishAtIso || '',
+          displaySlot: item.displaySlot || slot?.displaySlot || '',
+          errorMessage: undefined,
+          status: 'ready',
+        });
+      });
+
+      recordTokenEvent({
+        step: 'template_metadata',
+        detail: `${targets.length} ${targets.length === 1 ? 'video' : 'videos'} formatted with local series template`,
+        model: 'local',
+        isAiCall: false,
+        itemsProcessed: targets.length,
+      });
+    },
+    [batch.folderName, recordTokenEvent, rules, updateItem]
+  );
 
   const handleSaveVideoMetadata = async (
     id: string,
@@ -1561,6 +1656,7 @@ export default function App() {
         <FolderDropzone
           channel={channel}
           rules={rules}
+          aiConfigured={isAiConfigured}
           stagedFolderName={stagedFolderName}
           stagedFiles={stagedFiles}
           onSetStagedBatch={(folder, files) => {
@@ -1594,6 +1690,12 @@ export default function App() {
           onResumeStoppedAll={handleResumeStoppedAll}
           onStartUploadingReady={handleRequestUploadReady}
           onRetryItem={handleRetryItem}
+          onApplyTemplateToItem={(id) => handleApplyTemplateToItems([id])}
+          onApplyTemplateToAllErrors={() =>
+            handleApplyTemplateToItems(
+              queueRef.current.filter((i) => i.status === 'error').map((i) => i.id)
+            )
+          }
           onInspectItem={(id) => {
             setSelectedReviewId(id);
             setActiveView('review');
